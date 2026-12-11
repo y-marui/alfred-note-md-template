@@ -56,3 +56,9 @@ cmd/note-md-template-paste-alfred/main.go
 | `internal/paste/paste.go` | Paste sequencing/timing logic |
 | `go.mod` | Module path |
 | `workflow/icon.png` | Workflow icon |
+
+## Documentation
+
+| File | Role |
+|---|---|
+| `docs/charter-summary.md` | Project summary of the applied dev-charter principles (split out of `AI_CONTEXT.md`); update it after a `git subtree pull` of `docs/dev-charter/` |

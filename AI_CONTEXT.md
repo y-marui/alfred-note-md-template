@@ -19,6 +19,7 @@ AI はタスク開始時に以下の順で参照する:
 - `docs/specification.md`（機能仕様・データフロー）
 - `docs/ui-design.md`（UI 設計・コンポーネント仕様）
 - `docs/alfred-gallery-readiness.md`（Alfred Gallery 提出基準のチェックリストと未対応項目）
+- `docs/charter-summary.md`（開発憲章の適用内容の詳細）
 
 不明点は `docs/dev-charter/CHARTER_INDEX.md` → 該当ファイルの順で参照する。
 
