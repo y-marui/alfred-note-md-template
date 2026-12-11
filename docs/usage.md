@@ -1,3 +1,6 @@
+---
+description: "End-user guide to the note keyword: quick start, template format with images and captions, the templates_dir setting, tips on Accessibility permission, and troubleshooting."
+---
 # Usage
 
 ## Quick Start

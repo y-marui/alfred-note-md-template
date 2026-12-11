@@ -1,3 +1,6 @@
+---
+description: "Checklist of this workflow's compliance with the Alfred Gallery submission requirements and style guide, plus what is out of scope here."
+---
 # Alfred Gallery Readiness
 
 Tracks this Workflow's compliance with the

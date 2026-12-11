@@ -1,3 +1,6 @@
+---
+description: "File-level dependency map of the entry points and internal packages with call flow and key files to customize; update it as files are added or roles change."
+---
 # File Map
 
 > File-level dependency map for alfred-note-md-template.

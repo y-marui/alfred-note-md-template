@@ -1,3 +1,6 @@
+---
+description: "Functional specification of the note command and the paste action: result item fields, block-by-block paste behavior, data flow, error handling, the templates_dir configuration variable, and constraints."
+---
 # Specification
 
 > Functional specification, behavior definition, and data flow for
