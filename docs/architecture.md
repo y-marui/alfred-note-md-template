@@ -1,3 +1,6 @@
+---
+description: "Architecture of the two-binary Go workflow (Script Filter lister and Run Script paste action): the call flow, the internal package roles, binary roles, and how the universal workflow package is built."
+---
 # Architecture
 
 ## Overview

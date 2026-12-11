@@ -1,3 +1,6 @@
+---
+description: "UI conventions for the Alfred result items of this workflow: item fields, text guidelines such as no emoji, empty and error rows, icon, standard keyboard shortcuts, and the layout of the result list."
+---
 # UI Design
 
 Alfred Script Filter workflows present results as a list of items in the Alfred

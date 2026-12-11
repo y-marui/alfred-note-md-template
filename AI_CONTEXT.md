@@ -1,3 +1,6 @@
+---
+description: "AI entry point for the note-md-template Alfred workflow (written in Japanese): reading order of docs, project overview and layout, applied dev-charter principles, project-specific rules, tool assignments, prohibited actions, and development and release commands."
+---
 # AI_CONTEXT.md — alfred-note-md-template
 
 > このファイルは開発憲章（`docs/dev-charter/`）をこのプロジェクト向けにまとめたものです。

@@ -1,3 +1,6 @@
+---
+description: "ADR 0001: rewrite this workflow from the Python template scaffold to Go with the cmd and internal layout, and why clipboard and keystroke automation stay in Go rather than native Alfred nodes."
+---
 # ADR 0001: Reimplement in Go
 
 ## Status
