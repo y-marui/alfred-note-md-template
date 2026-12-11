@@ -13,8 +13,10 @@ projects (including ones generated from this template) pull it in via
 
 | Document | Description |
 |---|---|
-| [configuration-builder.md](configuration-builder.md) | Alfred's Configuration Builder (`userconfigurationconfig`) — widget types and their config keys |
-| [workflow-object-schema.md](workflow-object-schema.md) | Reverse-engineered schema of `info.plist` objects (Script Filter, Universal Action Trigger, etc.) — Alfred does not publish this |
+| [configuration-builder.md](configuration-builder.md) | Alfred's Configuration Builder (`userconfigurationconfig`) — entry structure, how variables reach scripts, and the `textfield`/`textarea`/`checkbox` types |
+| [configuration-builder-selection-widgets.md](configuration-builder-selection-widgets.md) | Configuration Builder `popupbutton`/`filepicker`/`slider` types (continuation of the above) |
+| [workflow-object-schema.md](workflow-object-schema.md) | Reverse-engineered schema of `info.plist` objects — entry point: method, general structure, `category`, connection graph gotchas, and the index of the per-type files below. Alfred does not publish this |
+| `workflow-object-schema-*.md` | Per-type reference, split by `+` menu category: [triggers](workflow-object-schema-triggers.md), [inputs](workflow-object-schema-inputs.md), [outputs](workflow-object-schema-outputs.md), [actions-1](workflow-object-schema-actions-1.md), [actions-2](workflow-object-schema-actions-2.md), [utilities-1](workflow-object-schema-utilities-1.md), [utilities-2](workflow-object-schema-utilities-2.md), [ui-automation](workflow-object-schema-ui-automation.md) |
 
 ## Installing in a consuming project
 
