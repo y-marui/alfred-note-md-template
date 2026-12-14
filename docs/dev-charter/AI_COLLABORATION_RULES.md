@@ -1,3 +1,7 @@
+---
+description: "複数の AI ツールを使う開発での協働ルール。スコープ厳守と不明点の扱い、コーディング前の確認、採用先で docs/dev-charter/ を直接編集しない規則、憲章の参照手順、Claude Code・Codex・Copilot の標準担当、ローカル LLM への委任条件、Issue の assignee、複数 AI を使うときのレビューと承認の規則を定める。AI に作業を任せる前に読む"
+---
+
 # AI Collaboration Rules
 
 ## AI Principles

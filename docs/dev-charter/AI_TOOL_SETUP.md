@@ -1,3 +1,7 @@
+---
+description: "dev-charter を導入したプロジェクトでの AI コンテキストファイルの構成を定める。AI_CONTEXT.md に置くセクション（Charter Lookup、Document Sync Rule、AI Tool Assignments など）と、CLAUDE.md・AGENTS.md・copilot-instructions.md を参照だけの最小構成にする書き方を示す。AI コンテキストを新設・見直すときに読む"
+---
+
 # AI Tool Setup Guide
 
 dev-charter を導入したプロジェクトで AI コンテキストファイルをどう構成すべきかを定義する。
