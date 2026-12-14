@@ -47,63 +47,14 @@ git remote add dev-charter https://github.com/y-marui/dev-charter
 git subtree pull --prefix=docs/dev-charter dev-charter full --squash
 ```
 
-> **Note（テンプレートリポジトリから作成したプロジェクト）:**
-> GitHub テンプレートはファイルのみコピーし git 履歴を引き継がないため、`git subtree pull` は失敗します。
-> `check-charter.yml` ワークフローがこのケースを自動検出して対処します。
-> 手動で更新する場合は `git subtree pull` の代わりに以下を実行してください：
-> 作業ツリーが clean であることを確認してから実行してください（`git reset --hard HEAD` は未コミット変更を破棄します）。
-> 最後の commit は、`scripts/check-charter-subtree-edit.sh` を導入済みならそれに拒否されないよう、
-> 実際の `git subtree` マージと同じ形（`MERGE_HEAD` ＋ trailer 付き squash commit）で作成します：
-> ```bash
-> git remote add dev-charter https://github.com/y-marui/dev-charter || true
-> git fetch dev-charter
-> git reset --hard HEAD
-> git clean -fd docs/dev-charter/
-> SPLIT=$(git rev-parse dev-charter/full)
-> rm -rf docs/dev-charter/
-> mkdir -p docs/dev-charter/
-> git archive dev-charter/full | tar -x -C docs/dev-charter/
-> git add docs/dev-charter/
-> MSG="Squashed 'docs/dev-charter/' content from commit ${SPLIT}
->
-> git-subtree-dir: docs/dev-charter
-> git-subtree-split: ${SPLIT}"
-> SQUASH=$(git commit-tree "$(git write-tree)" -p "$SPLIT" -m "$MSG")
-> echo "$SQUASH" > "$(git rev-parse --git-path MERGE_HEAD)"
-> printf '%s\n' "$MSG" > "$(git rev-parse --git-path MERGE_MSG)"
-> git commit --no-edit
-> ```
-
-> **Note（`git subtree pull` の仕上げの commit が pre-commit フックに拒否される場合）:**
-> ローカルの `scripts/check-charter-subtree-edit.sh` 等が更新前の古い内容のままだと、
-> 取り込もうとしている変更自体に含まれる修正（例: `MERGE_HEAD` 例外）がまだ手元に無いため、
-> マージを完了させる commit がブロックされ、`.git/MERGE_HEAD` が残ったまま失敗することがあります。
-> `.git/MERGE_HEAD` が残っている場合は、マージをやり直すのではなく完了させてください
-> （Quick Install のワンライナーで更新する場合はこの手順を自動で行います）：
-> ```bash
-> # docs/dev-charter/scripts/ と差分があるファイルだけ再コピーする（実行権限も維持）
-> for f in scripts/*.sh scripts/*.ps1; do
->   [ -e "$f" ] || continue
->   incoming="docs/dev-charter/scripts/$(basename "$f")"
->   [ -f "$incoming" ] && ! cmp -s "$f" "$incoming" && cp "$incoming" "$f" && chmod +x "$f"
-> done
-> git add scripts/
-> git commit --no-edit
-> ```
-> `docs/dev-charter/` 配下に競合がある場合（共有履歴が組み替えられていた場合など）は、
-> このツリーはローカルで手編集しない前提のため、先に
-> `git checkout --theirs -- docs/dev-charter/ && git add docs/dev-charter/` で
-> 常に取り込み側を採用してから上記を実行してください。
-
-> **注意（更新 PR のマージ方法）：** 更新 PR（`update-charter` 等）は **merge commit** でマージする。squash merge・rebase merge は使わない。`git subtree pull --squash` は merge commit の第2親に `git-subtree-dir` / `git-subtree-split` を記録し、次回の `git subtree pull` はこれを手がかりに基点を探す。squash・rebase でマージすると記録が履歴から消え、全差し替えのフォールバックになる。
+> **Note:** 更新時の例外ケース（テンプレートリポジトリから作成したプロジェクト、pre-commit フックによる仕上げの commit の拒否、更新 PR のマージ方法、`docs/dev-charter` のみの更新 PR）は
+> [UPDATE_NOTES.md](UPDATE_NOTES.md#japanese) を参照。
 
 更新後、以下のプロンプトを AI ツールに貼り付けてください：
 
 ```
 docs/dev-charter/UPDATE_CHECKLIST.md を実行して
 ```
-
-> **注意（`docs/dev-charter` のみの更新 PR）：** `docs/dev-charter/` だけを変更する差分は、`UPDATE_CHECKLIST` の実施を示す印がないと push 前（pre-push）と CI（`check-charter.yml`）で失敗する。チェックリストで `docs/dev-charter/` 以外のファイルを直した場合は不要。何も直す必要がなければ `git commit --allow-empty -m "chore: confirm UPDATE_CHECKLIST" -m "Update-Checklist: done"` を足して push する。
 
 ## Version Check (CI)
 

@@ -48,63 +48,14 @@ git remote add dev-charter https://github.com/y-marui/dev-charter
 git subtree pull --prefix=docs/dev-charter dev-charter full --squash
 ```
 
-> **Note (projects created from a template repository):**
-> GitHub templates copy files only — git history is not carried over — so `git subtree pull` will fail.
-> The `check-charter.yml` workflow detects this automatically and handles it.
-> For manual updates, use the following instead of `git subtree pull`:
-> Make sure the working tree is clean first (`git reset --hard HEAD` discards uncommitted changes).
-> The finishing commit is built in the same shape a real `git subtree` merge leaves behind
-> (`MERGE_HEAD` plus a trailer-carrying squash commit), so it isn't rejected if
-> `scripts/check-charter-subtree-edit.sh` is installed:
-> ```bash
-> git remote add dev-charter https://github.com/y-marui/dev-charter || true
-> git fetch dev-charter
-> git reset --hard HEAD
-> git clean -fd docs/dev-charter/
-> SPLIT=$(git rev-parse dev-charter/full)
-> rm -rf docs/dev-charter/
-> mkdir -p docs/dev-charter/
-> git archive dev-charter/full | tar -x -C docs/dev-charter/
-> git add docs/dev-charter/
-> MSG="Squashed 'docs/dev-charter/' content from commit ${SPLIT}
->
-> git-subtree-dir: docs/dev-charter
-> git-subtree-split: ${SPLIT}"
-> SQUASH=$(git commit-tree "$(git write-tree)" -p "$SPLIT" -m "$MSG")
-> echo "$SQUASH" > "$(git rev-parse --git-path MERGE_HEAD)"
-> printf '%s\n' "$MSG" > "$(git rev-parse --git-path MERGE_MSG)"
-> git commit --no-edit
-> ```
-
-> **Note (the `git subtree pull` finishing commit is rejected by a pre-commit hook):**
-> If your local copies of `scripts/check-charter-subtree-edit.sh` etc. still predate a fix
-> carried by the update you're pulling in (e.g. a `MERGE_HEAD` exemption), the commit that
-> finishes the merge can get blocked, leaving `.git/MERGE_HEAD` in place.
-> When `.git/MERGE_HEAD` is still present, finish that same merge instead of restarting it
-> (the Quick Install one-liner does this automatically when updating):
-> ```bash
-> # Re-copy only the files that differ from docs/dev-charter/scripts/ (keep them executable)
-> for f in scripts/*.sh scripts/*.ps1; do
->   [ -e "$f" ] || continue
->   incoming="docs/dev-charter/scripts/$(basename "$f")"
->   [ -f "$incoming" ] && ! cmp -s "$f" "$incoming" && cp "$incoming" "$f" && chmod +x "$f"
-> done
-> git add scripts/
-> git commit --no-edit
-> ```
-> If there are conflicts under `docs/dev-charter/` (e.g. shared history was rewritten), that
-> tree is never meant to be hand-edited locally, so always take the incoming side first —
-> `git checkout --theirs -- docs/dev-charter/ && git add docs/dev-charter/` — then proceed as above.
-
-> **Note (merging the update PR):** Merge update PRs (`update-charter` etc.) with a **merge commit**; never squash or rebase merge. `git subtree pull --squash` records `git-subtree-dir` / `git-subtree-split` in the second parent of its merge commit, and the next `git subtree pull` finds its base by those trailers. Squash or rebase merging drops them and forces a full re-sync fallback.
+> **Note:** Edge cases around updating (projects created from a template repository, a finishing commit rejected by a pre-commit hook, how to merge the update PR, and update PRs that only touch `docs/dev-charter`) are described in
+> [UPDATE_NOTES.md](UPDATE_NOTES.md#english).
 
 After updating, paste the following prompt into your AI tool:
 
 ```
 Run docs/dev-charter/UPDATE_CHECKLIST.md
 ```
-
-> **Note (update PRs that only touch `docs/dev-charter`):** A diff that only changes `docs/dev-charter/` fails pre-push and CI (`check-charter.yml`) unless it carries a sign that `UPDATE_CHECKLIST` was run. Not needed if the checklist changed any file outside `docs/dev-charter/`. If nothing needed fixing, add `git commit --allow-empty -m "chore: confirm UPDATE_CHECKLIST" -m "Update-Checklist: done"` and push.
 
 ## Version Check (CI)
 

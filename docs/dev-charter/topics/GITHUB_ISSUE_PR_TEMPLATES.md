@@ -1,3 +1,7 @@
+---
+description: "外部コントリビューターを受け付けない個人開発〜小規模プロジェクト向けの、Issue テンプレート（バグ報告・機能要望）と PR テンプレートの雛形（lite 版）。採用先リポジトリの .github/ に作るファイルの内容を示す。テンプレートを用意するときに読む"
+---
+
 # GitHub Issue/PR Templates (lite)
 
 外部コントリビューターを受け付けない個人開発〜小規模プロジェクトでも、自分用のチェックリスト・書式統一として issue/PR テンプレートを用意する。準CLA・外部コントリビューションルールなど、OSSで外部コントリビューターを受け入れる場合に必要な内容は full 版の [topics/GITHUB_CONTRIBUTING.md](https://github.com/y-marui/dev-charter/blob/full/topics/GITHUB_CONTRIBUTING.md) を参照する。

@@ -1,3 +1,7 @@
+---
+description: "開発者側のセキュリティ対策の規約。二層構成（個人のグローバル git フックと、リポジトリごとの pre-commit・CI）、シークレット管理と AI 利用時の注意、各設定ファイルとスクリプトの役割を定める（導入手順は SECURITY_HOOK_SETUP.md に分割）。シークレット・フック・pre-commit を設定するときに読む"
+---
+
 # Security Policy
 
 > このファイルはシークレット管理・git フック・pre-commit など、開発者側の予防策を定める。
@@ -94,132 +98,10 @@ API_KEY=your-api-key-here
 - `main` に到達するコミットは [AI_COLLABORATION_RULES.md](AI_COLLABORATION_RULES.md) のレビュー経路に従って独立した確認を受ける。複数人開発では別の開発者の承認を必須とし、個人開発では実装担当と異なる AI によるレビューとオーナーの最終確認で代替できる。
 - 認証・認可・暗号化・データアクセスに関わる変更はセキュリティレビューを必須とする。
 
----
-
 ## Setup Steps
 
-> **lite 版を導入している場合**：以下の手順が取り込む `.gitleaks.toml` /
-> `scripts/*.sh` / `.pre-commit-config.yaml` は `lite` ブランチには含まれない
-> （`scripts/publish-branch.sh` は full ブランチにのみこれらを同梱する）。
-> Layer 2 の自動化（pre-commit フックによるチーム強制）が必要な場合は `full`
-> 版を導入すること。lite のみを導入している場合は、本セクションの
-> 手順は実行できないため、Layer 1 の個人フックと「Manual Compliance Policy」
-> 節の手動遵守で代替する。
->
-> **lite のまま一部のフックだけ使いたい場合**：必要なスクリプトだけを `full`
-> ブランチから取得して `scripts/` に置き、自分の `.pre-commit-config.yaml` に
-> フックを追加する。取得元は `git subtree` 導入時に追加済みの `dev-charter` リモート
-> である。
->
-> ~~~bash
-> git fetch dev-charter full
-> git show dev-charter/full:scripts/<name>.sh > scripts/<name>.sh
-> chmod +x scripts/<name>.sh
-> ~~~
->
-> コピーしたスクリプトは `git subtree pull`（`lite`）では更新されない。dev-charter
-> を更新するたびに、`git diff --no-index <(git show dev-charter/full:scripts/<name>.sh)
-> scripts/<name>.sh` などで `full` の最新と比べ、差分があれば取り込む。採用先で意図的に
-> 変更した箇所は、スクリプト内のコメントに理由を残す。
-
-新規リポジトリに本憲章を適用し、`.pre-commit-config.yaml` がまだ存在しない場合：
-
-```bash
-set -euo pipefail
-
-# 1. 既存設定を誤って上書きしないことを確認する
-if [ -e .pre-commit-config.yaml ]; then
-  echo ".pre-commit-config.yaml は既に存在します。既存設定へ必要フックを統合してください。" >&2
-  exit 1
-fi
-
-# 2. セキュリティ設定ファイルと共通検証スクリプトを取り込む
-cp docs/dev-charter/.gitleaks.toml .
-mkdir -p scripts
-cp docs/dev-charter/scripts/check-markdown-heading-language.sh scripts/
-chmod +x scripts/check-markdown-heading-language.sh
-cp docs/dev-charter/scripts/check-local-charter-version.sh scripts/
-chmod +x scripts/check-local-charter-version.sh
-cp docs/dev-charter/scripts/check-charter-ci-template.sh scripts/
-chmod +x scripts/check-charter-ci-template.sh
-cp docs/dev-charter/scripts/check-charter-subtree-edit.sh scripts/
-chmod +x scripts/check-charter-subtree-edit.sh
-cp docs/dev-charter/scripts/check-language-pair-sync.sh scripts/
-chmod +x scripts/check-language-pair-sync.sh
-cp docs/dev-charter/scripts/check-license-exists.sh scripts/
-chmod +x scripts/check-license-exists.sh
-cp docs/dev-charter/scripts/check-dotenv-gitignore.sh scripts/
-chmod +x scripts/check-dotenv-gitignore.sh
-cp docs/dev-charter/scripts/check-conventional-commit.sh scripts/
-chmod +x scripts/check-conventional-commit.sh
-cp docs/dev-charter/scripts/check-language-pair-footer.sh scripts/
-chmod +x scripts/check-language-pair-footer.sh
-cp docs/dev-charter/scripts/check-ai-context-reference.sh scripts/
-chmod +x scripts/check-ai-context-reference.sh
-cp docs/dev-charter/scripts/check-charter-doc-links.sh scripts/
-chmod +x scripts/check-charter-doc-links.sh
-cp docs/dev-charter/scripts/check-python-package-management.sh scripts/
-chmod +x scripts/check-python-package-management.sh
-cp docs/dev-charter/scripts/check-readme-placeholders.sh scripts/
-chmod +x scripts/check-readme-placeholders.sh
-cp docs/dev-charter/scripts/check-not-on-default-branch.sh scripts/
-chmod +x scripts/check-not-on-default-branch.sh
-cp docs/dev-charter/scripts/new-branch.sh scripts/
-chmod +x scripts/new-branch.sh
-cp docs/dev-charter/scripts/check-hook-scripts.sh scripts/
-chmod +x scripts/check-hook-scripts.sh
-
-# 3. dev-charter 固有のフックを除いた設定を生成する
-awk '
-  /BEGIN DEV-CHARTER ONLY/ { skip = 1; next }
-  /END DEV-CHARTER ONLY/ { skip = 0; next }
-  !skip { print }
-' docs/dev-charter/.pre-commit-config.yaml > .pre-commit-config.yaml
-
-# 4. pre-commit フックをインストール
-#    pre-commit ステージ（大半のフック）は core.hooksPath 使用時
-#    （グローバルフックが pre-commit を呼ぶ場合）は個別インストール不要。
-#    commit-msg ステージ（check-conventional-commit）は別途
-#    `pre-commit install --hook-type commit-msg` が要る。ただし
-#    core.hooksPath 設定時は pre-commit がこのインストールを拒否する
-#    （"Cowardly refusing to install hooks with core.hooksPath set"）。
-#    その場合、commit-msg ステージのフックはグローバルフック側
-#    （例: ~/.config/git/hooks/commit-msg）で
-#    `pre-commit run --hook-stage commit-msg --commit-msg-filename "$1"`
-#    を呼ぶよう個人の dotfiles 側に別途実装しない限り機能しない
-#    （本リポジトリのスコープ外）。
-#    pre-push ステージ（check-update-checklist）も同様に
-#    `pre-commit install --hook-type pre-push` が要り、core.hooksPath 設定時は
-#    グローバルフック側の pre-push から `pre-commit run --hook-stage pre-push` を
-#    呼ぶ必要がある。未設定でも CI（check-charter.yml）が同じ判定をする。
-git config core.hooksPath 2>/dev/null \
-  && echo "core.hooksPath が設定されています。pre-commit ステージは手順 5 で確認します。commit-msg ステージは上記コメント参照。" \
-  || { pre-commit install; pre-commit install --hook-type commit-msg; pre-commit install --hook-type pre-push; }
-
-# 5. 動作確認（core.hooksPath の有無にかかわらず必須）
-pre-commit run --all-files
-```
-
-既存の `.pre-commit-config.yaml` がある場合は上書きせず、dev-charter の設定から `BEGIN DEV-CHARTER ONLY`〜`END DEV-CHARTER ONLY` を除いたフックを既存設定へ統合する。リポジトリ固有の言語・フレームワーク用フックは維持すること。
-
-CI での実行例（GitHub Actions）：
-
-```yaml
-- name: Run pre-commit
-  uses: pre-commit/action@v3.0.1
-  env:
-    # powershell-lint はローカル専用の補助チェック（.pre-commit-config.yaml 参照）で
-    # マージ条件には含めない。GitHub-hosted ubuntu-latest には pwsh が同梱されて
-    # おり、ローカル用の command -v pwsh ガードが効かないため、CI では明示的に
-    # スキップする。
-    SKIP: powershell-lint
-```
-
-上記の `ci.yml` テンプレートを使わず独自に CI を構築する場合も、`pre-commit/action` を
-呼ぶステップには必ず `SKIP: powershell-lint` を設定すること。省略すると、`.ps1` が
-1つも無いプロジェクトでも `docs/dev-charter/scripts/*.ps1`（本憲章の subtree が
-持ち込むファイル）に対して GitHub-hosted ランナー上でのみ lint が走り、ローカルでは
-再現しない CI 専用の失敗になる。
+pre-commit 設定と検証スクリプトを採用先へ導入する手順（lite 版での代替、新規導入、既存設定への統合、CI での実行例）は
+[SECURITY_HOOK_SETUP.md](SECURITY_HOOK_SETUP.md) を参照する。
 
 ---
 

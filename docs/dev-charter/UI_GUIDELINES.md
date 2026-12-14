@@ -1,3 +1,7 @@
+---
+description: "UI デザインの規約。ライト・ダーク・システムの外観モードとカラーパレット、システムカラーとネイティブ UI の優先、Unicode 絵文字の禁止とアイコンの選び方（SF Symbols、Material Symbols など）、Chrome 拡張のヘッダーの共通化、国旗など例外の範囲を定める。UI を設計・実装するときに読む"
+---
+
 # UI Guidelines
 
 ## Appearance Mode

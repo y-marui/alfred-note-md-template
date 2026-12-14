@@ -1,3 +1,7 @@
+---
+description: "Issue・Milestone・Project（v2）による GitHub 上のタスク管理の規約。一時的な情報（TODO・バックログ・ロードマップ）は GitHub の機能に任せ、リポジトリには恒久的な情報だけを置く原則と、情報種別ごとの置き場所の対応表、規模に応じた使い分け、避けるべきパターンを定める。TODO や計画の置き場所を決めるときに読む"
+---
+
 # GitHub Project Management
 
 「今後やること（一時的な情報）」と「今こうなっている（恒久的な情報）」をリポジトリ内で混在させない。前者は GitHub の Issues/Projects/Milestones に任せ、リポジトリ内ドキュメントは後者だけを持つ。

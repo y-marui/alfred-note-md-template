@@ -1,3 +1,7 @@
+---
+description: "プロジェクト運営の基本方針。少人数・アジャイルの前提、Git ワークフロー（コミット粒度、Conventional Commits、main への直接 push 禁止、PR を出す時期と Draft の使い方、Issue との紐付け）、大規模改修用の epic ブランチの運用を定める。ブランチやコミット、PR の運用を決めるときに読む"
+---
+
 # Project Lifecycle
 
 小さく始め、段階的に進化させる。
