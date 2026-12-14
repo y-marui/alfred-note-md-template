@@ -1,3 +1,7 @@
+---
+description: "Alfred 5 の Script Filter ワークフローを Go で実装するプロジェクトの開発環境とアーキテクチャの方針。バージョン方針、ツールチェーン、ノードごとに 1 バイナリとする cmd/ と internal/ の構成、Alfred 実行時の注意、設定管理、ネイティブとの使い分け、テスト、CI、リリース手順、依存方針を定める。Alfred ワークフローを開発するときに読む"
+---
+
 # Alfred Workflow Development Environment (Go)
 
 Alfred 5 Script Filter ワークフローを Go で実装するプロジェクト共通の開発環境・

@@ -1,3 +1,7 @@
+---
+description: "Windows 向けデスクトップアプリ・ツール（.NET、WinForms など）の開発環境の方針。バージョン方針、ツールチェーン、Lint（dotnet format）、プロジェクト構成、アプリシェルの既定、ビルドと単一ファイル publish、WiX による MSI インストーラとそのライセンス、リリース、テスト、依存方針、CI（Windows ランナー）を定める。C# の Windows アプリを開発するときに読む"
+---
+
 # C# Development Environment
 
 Windows 向けデスクトップアプリ・ツール（.NET、WinForms 等）共通の開発環境構成を定義する。
@@ -137,90 +141,11 @@ dotnet_diagnostic.CA1707.severity = none
 
 ## Build and Publish
 
-配布する成果物は、**自己完結（self-contained）のフォルダ**（win-x64）で作り、インストーラー
-（MSI）に載せる。利用者の PC に .NET ランタイムが無くても動く。**単一ファイル（`PublishSingleFile`）
-にはしない。** インストーラーで配るなら単一にする理由が薄く、自己展開による起動の遅さや
-アンチウイルスの誤検知の原因になる。
-
-```xml
-<!-- 実行ファイルの csproj -->
-<RuntimeIdentifier>win-x64</RuntimeIdentifier>
-<SelfContained>true</SelfContained>
-```
-
-```powershell
-dotnet publish src/<Name>.App -c Release -o publish
-```
-
-- `OutputType` は、UI を持つ常駐アプリは `WinExe`（コンソールを出さない）、コンソールツールは `Exe`
-- **Windows 専用のスタックである。** WinForms/WPF は `net10.0-windows` を対象にするため、Linux では
-  `EnableWindowsTargeting` を指定しても `restore`/`build` までしか確かめられない。このため CI の
-  `lint`・`build` は Windows ランナーで行う
-- ビルドのコマンドは `Makefile`（または同等のスクリプト）に集約し、README・CI から同じコマンドを呼ぶ
+自己完結フォルダの publish の設定。本文は [CSHARP_PACKAGING.md](CSHARP_PACKAGING.md) に分離した。
 
 ## Installer (MSI)
 
-**配布の入口はインストーラー（MSI）に一本化する。** exe を直接配る経路や、アプリ自身がショートカットを
-作る経路（`--install` 等）は持たない。開発時の起動は `dotnet run` で足りる。
-
-- **WiX 6.x** の SDK スタイル（`.wixproj`）で、`dotnet build` により MSI をビルドする。バージョンは
-  `global.json` の `msbuild-sdks` で固定する。`.wixproj` の SDK は `Sdk="WixToolset.Sdk"`（バージョンなし）
-- **インストーラーのプロジェクトは `.slnx` に含めない。** publish したフォルダが入力なので、ソリューション全体の
-  ビルド（`lint` の `dotnet build` 等）が、publish 前に失敗する。publish のあとに、`.wixproj` を単独でビルドする
-- publish したフォルダは、`Files` 要素で丸ごと取り込む（Heat によるハーベストは非推奨）。**`<Feature>` は
-  書かない**（明示すると暗黙の既定 feature が作られず、`Files` の部品が「親 Feature なし」の
-  `WIX0267` になる）。ショートカット等の部品も、`Package` 直下に置けば暗黙の feature に入る
-- インストールの範囲は `Scope="perMachine"`（`Program Files`）を既定にする。ユーザーごとの設定は
-  `%APPDATA%` に置くので、`Program Files` に書き込めなくても動く
-- `MajorUpgrade` を入れ、上書きアップグレードできるようにする。`UpgradeCode` は**製品ごとに固定の GUID**
-  （テンプレートから作ったときに新しく採番し、以後変えない）。テンプレートの仮の値は、全部 0 の GUID に
-  してはならない（MSI の検証 ICE74 で不正になる。クリーンビルドでだけ失敗し、増分ビルドでは検証が
-  省かれて通るため、気づきにくい）。有効な GUID を入れる。`Manufacturer` に `[AUTHOR]` のような
-  角括弧のプレースホルダを書くと、プロパティ参照と解釈されて `WIX1077` になる
-- MSI のバージョンは、`Directory.Build.props` の `<Version>` を `$(Version)` で受ける（二重管理しない）
-- CI の `build` でも同じコマンドで MSI をビルドし、壊れていないことを確認する
-- **self-hosted の Windows runner（標準ユーザー）では、MSI の検証（ICE）が動かない。** runner のユーザーは
-  Windows Installer サービスに触れず、`WIX0217`（ICE01 等が失敗）でビルドが落ちる。`WINDOWS_RUNNER` が設定
-  されているときだけ `-p:SuppressValidation=true` を付けて検証を省く（hosted では検証する。ローカルでも検証する）
-
-```xml
-<!-- installer/Package.wxs（抜粋） -->
-<Package Name="MyApp" Manufacturer="..." Version="$(Version)" UpgradeCode="..." Scope="perMachine">
-  <MajorUpgrade DowngradeErrorMessage="A newer version of MyApp is already installed." />
-  <MediaTemplate EmbedCab="yes" />
-  <StandardDirectory Id="ProgramFiles64Folder">
-    <Directory Id="INSTALLFOLDER" Name="MyApp">
-      <Files Include="$(PublishDir)\**" />
-    </Directory>
-  </StandardDirectory>
-</Package>
-```
-
-```powershell
-dotnet build installer/<Name>.Installer.wixproj -c Release -p:PublishDir=<publish フォルダの絶対パス>
-```
-
-### WiX License (OSMF)
-
-WiX v6 以降は、Open Source Maintenance Fee（OSMF）の対象。年間売上が 1 万ドルを超える組織が
-wixtoolset の GitHub 組織へスポンサーすることが条件で、v7 以降は EULA の承諾も要る。**個人・研究室の用途
-（収益なし）では支払いは不要**だが、収益が出るプロジェクトでは条件を確認する。WiX 5.x は OSMF の対象外。
-
-### Release
-
-タグ `vX.Y.Z` の push で、Windows ランナーが MSI をビルドし、GitHub Releases に添付する。
-`GITHUB_TOKEN`（`contents: write`）だけを使い、OIDC・署名鍵は使わない。このため、private リポジトリでは
-`WINDOWS_RUNNER`（self-hosted）で動かしてよい（[Runner Billing](https://github.com/y-marui/dev-charter/blob/full/topics/CI_POLICY.md#runner-billing)
-の、OIDC を使う release job だけ hosted に残す規則に抵触しない）。MSI の署名は対象外
-（利用者の PC で SmartScreen の警告が出る。必要になったら別途検討する）。
-
-**リリースのたびに、`Directory.Build.props` の `<Version>` を上げる。** MSI の `MajorUpgrade` は、
-`AllowSameVersionUpgrades` を指定しない限り、同じバージョンを上書きアップグレードとして扱わず、
-「より新しいバージョンがインストールされています」で拒否する（実機で確認済み: 新しいビルドの
-バージョンが公開済みのリリースと同じ場合、上書きできない）。同じ理由で、**手元でより高いバージョンを
-ビルドしてインストールしたままにすると、それより低いバージョンの MSI は、アンインストールするまで
-入らない**（開発用に別のバージョンを入れたときは、検証後にアンインストールする）。リリースの手順は、
-バージョンの更新と `CHANGELOG.md` の `[Unreleased]` の確定を、タグを打つ前に済ませる順にする。
+WiX による MSI インストーラ、WiX のライセンス、リリース手順。本文は [CSHARP_PACKAGING.md](CSHARP_PACKAGING.md) に分離した。
 
 ## Testing
 
@@ -246,61 +171,4 @@ wixtoolset の GitHub 組織へスポンサーすることが条件で、v7 以�
 
 ## CI Integration
 
-`CI_POLICY.md` の job 構成（`changes`・`security`・`lint`・`build`・`gate`）に従う。
-C# では次の点が他のスタックと異なる:
-
-- `security`・`changes`・`gate` は Linux、`lint`・`build` は **Windows** ランナーで動かす
-- `actions/setup-dotnet`（v6。v5 以降は node24 で動くため、runner は v2.327.1 以降）は `global-json-file: global.json`
-  で、`global.json` と同じ SDK を入れる。`dotnet-version` を CI に重複して書かない
-- `lint` は `dotnet format <ソリューション> --verify-no-changes` と、警告をエラーにした `dotnet build`
-  （`CI=true` で `TreatWarningsAsErrors` が有効になる）
-- `build` は `dotnet test --solution`、`dotnet publish`、MSI の `dotnet build`（wixproj）を実行する
-- `changes` job（`dorny/paths-filter`）は、PR の情報を読むため `permissions` に
-  `contents: read` と `pull-requests: read` を付ける。付けないと private リポジトリで
-  `Resource not accessible by integration` で失敗する
-- 各 job に `timeout-minutes` を付ける（目安は `changes`・`gate` が 5、`security`・`lint` が 10、`build` が 30）
-- ワークフローのトップレベルに `concurrency`（古い run のキャンセル）を付ける
-- private リポジトリでは、リポジトリ変数 `LINUX_RUNNER`・`WINDOWS_RUNNER` で self-hosted
-  runner に切り替えられる。**ランナーを登録してから、両方の変数を設定する**
-  （条件は [Runner Billing](https://github.com/y-marui/dev-charter/blob/full/topics/CI_POLICY.md#runner-billing) 参照）
-- Dependabot（`.github/dependabot.yml`）は `nuget`・`dotnet-sdk`・`github-actions` の 3 つの ecosystem を設定する
-
-```yaml
-lint:
-  name: Lint
-  needs: changes
-  if: needs.changes.outputs.code == 'true'
-  # WINDOWS_RUNNER は private リポジトリでのみ設定する。fork の PR は常に hosted
-  runs-on: ${{ vars.WINDOWS_RUNNER && !github.event.pull_request.head.repo.fork && vars.WINDOWS_RUNNER || 'windows-latest' }}
-  timeout-minutes: 10
-  permissions:
-    contents: read
-  steps:
-    - uses: actions/checkout@v7
-    - uses: actions/setup-dotnet@v6
-      with:
-        global-json-file: global.json
-    - run: dotnet format <Name>.slnx --verify-no-changes
-    - run: dotnet build <Name>.slnx -c Release --no-incremental
-
-build:
-  name: Build
-  needs: [changes, security, lint]
-  if: needs.changes.outputs.code == 'true'
-  runs-on: ${{ vars.WINDOWS_RUNNER && !github.event.pull_request.head.repo.fork && vars.WINDOWS_RUNNER || 'windows-latest' }}
-  timeout-minutes: 30
-  permissions:
-    contents: read
-  steps:
-    - uses: actions/checkout@v7
-    - uses: actions/setup-dotnet@v6
-      with:
-        global-json-file: global.json
-    - run: dotnet test --solution <Name>.slnx -c Release
-    - run: dotnet publish src/<Name>.App -c Release -o publish
-    # self-hosted の Windows runner では ICE 検証が動かないため、そのときだけ省く
-    - run: dotnet build installer/<Name>.Installer.wixproj -c Release -p:PublishDir=${{ github.workspace }}\publish ${{ vars.WINDOWS_RUNNER && '-p:SuppressValidation=true' || '' }}
-```
-
-`gate` の `needs` は `[changes, security, lint, build]` にし、結果の検証ループも `lint` と
-`build` だけにする（`gate` の `name` はワークフロー自身の `name` と同じにする）。
+Windows ランナーを使う CI の構成。本文は [CSHARP_CI.md](CSHARP_CI.md) に分離した。

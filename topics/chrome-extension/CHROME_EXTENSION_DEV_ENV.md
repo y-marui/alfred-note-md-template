@@ -1,3 +1,7 @@
+---
+description: "Manifest V3 の Chrome 拡張（Firefox 同時対応を含む）の開発環境の方針。バージョン方針、ツールチェーン（esbuild、ESLint、node --test）、Chrome と Firefox の二重ビルド、Chrome API を集約するアーキテクチャ、拡張機能の名前とストア別の文字数上限、ストア提出用アセット、外部通信なしの実行時アセット、テスト、CI、リリース、依存方針を定める。Chrome 拡張を開発するときに読む"
+---
+
 # Chrome Extension Development Environment
 
 Manifest V3 で実装する Chrome（および Firefox 同時対応）拡張機能プロジェクト共通の

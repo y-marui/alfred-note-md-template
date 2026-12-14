@@ -1,3 +1,7 @@
+---
+description: "Python プロジェクト共通の開発環境の方針。バージョン方針、ランタイムとパッケージの管理（uv）、Lint と整形、型チェック、py.typed を使った型情報の配布、テスト、CI の job 構成（build job を含む）を定める。Python プロジェクトを新規作成・設定するときに読む"
+---
+
 # Python Development Environment
 
 Pythonプロジェクト共通の開発環境構成を定義する。
